@@ -2,43 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Notes to Action Planner</title>
-<link rel="stylesheet" href="style.css">
+<style>
+body{font-family:Arial,sans-serif;max-width:800px;margin:auto;padding:20px;background:#f6f7fb}
+textarea{width:100%;height:150px;padding:12px;border-radius:10px}
+button{padding:12px 16px;margin:8px 5px 8px 0;border:0;border-radius:10px;background:#6c3ce9;color:white;font-weight:bold}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px}
+.done{text-decoration:line-through;opacity:.6}
+</style>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo">✦</div><div><h1>AI Notes to Action Planner</h1><p>Paste messy notes. Get clear tasks.</p></div></div>
-<div class="top-actions"><button class="settings" id="settingsBtn">⚙ Settings</button><button class="settings" id="guestBtn">◉ <span id="guestName">Guest</span>⌄</button></div>
-</header>
-<main>
-  <section class="card">
-    <div class="card-head"><div class="icon">▤</div><div><h2>Your Notes</h2><p>Paste any messy notes, brain dump or meeting notes.</p></div></div>
-    <textarea id="notesInput" maxlength="2000" placeholder="Need to study JavaScript notes before Friday, update CV..."></textarea>
-    <div class="count"><span id="charCount">0 / 2000</span> ✦</div>
-    <label for="apiKey">Gemini API Key <span>ⓘ</span></label>
-    <input id="apiKey" type="password" placeholder="🔑  Paste your key here">
-    <p class="safe">🛡 Your key is used only in your browser.</p>
-    <button id="analyseBtn">✦ Analyse Notes</button>
-    <button id="sampleBtn">▤ Try Sample Notes</button>
-    <div id="summaryBox"></div>
-    <p class="powered">🔒 Powered by <b>Google Gemini</b></p>
-  </section>
-  <section class="card">
-    <div class="stats">
-      <div class="stat pink">▦ <b id="overdueCount">0</b><span>Overdue</span></div>
-      <div class="stat blue">▦ <b id="todayCount">0</b><span>Today</span></div>
-      <div class="stat mint">▦ <b id="upcomingCount">0</b><span>Upcoming</span></div>
-      <div class="stat green">✓ <b id="doneCount">0</b><span>Done</span></div>
-    </div>
-    <div class="tools">
-      <input id="searchInput" placeholder="⌕  Search tasks...">
-      <select id="filterCategory"><option>All</option><option>Jobs</option><option>Study</option><option>Personal</option><option>Money</option></select>
-    </div>
-    <ul id="taskList"></ul>
-    <div class="footer"><span id="taskCount"></span><button id="clearBtn">Clear All Tasks</button></div>
-  </section>
-</main>
-<script src="app.js"></script>
+<h1>AI Notes to Action Planner</h1>
+<p>Paste notes, or tap Speak and talk. I will turn it into actions.</p>
+
+<textarea id="notes" placeholder="Example: Thandeka must send CV to Dr Govender by Friday, urgent. Pay rent on 1 February."></textarea>
+<br>
+<button onclick="startVoice()">🎤 Speak Voice Note</button>
+<button onclick="analyse()">Make Actions</button>
+<p id="status"></p>
+
+<div class="card"><h2>Summary</h2><p id="summary">No notes yet.</p></div>
+<div id="actions"></div>
+
+<script>
+let saved = JSON.parse(localStorage.getItem("actions") || "[]");
+
+function startVoice(){
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){ document.getElementById("status").innerText="Voice not supported here. Use Chrome, or paste text."; return; }
+  const rec = new Speech();
+  rec.lang = "en-ZA";
+  rec.interimResults = false;
+  document.getElementById("status").innerText = "Listening... speak now";
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript;
+    document.getElementById("notes").value += " " + text;
+    document.getElementById("status").innerText = "Voice added. Now tap Make Actions.";
+  };
+  rec.onerror = () => document.getElementById("status").innerText = "Could not hear. Allow microphone and try again.";
+  rec.start();
+}
+
+function groupOf(t){
+  t=t.toLowerCase();
+  if(/cv|job|interview|application|apply/.test(t)) return "Jobs";
+  if(/exam|assignment|study|lecturer|class/.test(t)) return "Study";
+  if(/pay|rent|money|invoice|buy|data/.test(t)) return "Money";
+  return "Personal";
+}
+function analyse(){
+  const text = document.getElementById("notes").value.trim();
+  if(!text) return alert("Paste notes or speak first");
+  const sentences = text.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean);
+  document.getElementById("summary").innerText = sentences.slice(0,2).join(". ") + ".";
+  const verbs = /send|call|submit|pay|apply|prepare|follow up|buy|ask|must|need to/i;
+  sentences.filter(s=>verbs.test(s)).forEach(s=>{
+    const date = (s.match(/tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2} (january|february|march|april|may|june|july|august|september|october|november|december)/i)||["No date"])[0];
+    saved.push({text:s, group:groupOf(s), date:date, priority:/urgent|deadline|interview/i.test(s)?"High":"Normal", done:false});
+  });
+  localStorage.setItem("actions", JSON.stringify(saved));
+  render();
+}
+function render(){
+  const groups=["Jobs","Study","Personal","Money"];
+  document.getElementById("actions").innerHTML = groups.map(g=>{
+    const items=saved.map((a,i)=>({...a,i})).filter(a=>a.group===g);
+    if(!items.length) return "";
+    return `<div class="card"><h2>${g}</h2>`+items.map(a=>
+      `<p class="${a.done?'done':''}"><input type="checkbox" ${a.done?'checked':''} onchange="toggle(${a.i})"> ${a.text}<br><small>Due: ${a.date} | Priority: ${a.priority} | Owner: Me</small></p>`
+    ).join("")+"</div>";
+  }).join("");
+}
+function toggle(i){ saved[i].done=!saved[i].done; localStorage.setItem("actions",JSON.stringify(saved)); render(); }
+render();
+</script>
 </body>
 </html>
