@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Notes to Action Planner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">✦</div><div><h1>AI Notes to Action Planner</h1><p>Paste messy notes. Get clear tasks.</p></div></div>
+<div class="top-actions"><button class="settings" id="settingsBtn">⚙ Settings</button><button class="settings" id="guestBtn">◉ <span id="guestName">Guest</span>⌄</button></div>
+</header>
+<main>
+  <section class="card">
+    <div class="card-head"><div class="icon">▤</div><div><h2>Your Notes</h2><p>Paste any messy notes, brain dump or meeting notes.</p></div></div>
+    <textarea id="notesInput" maxlength="2000" placeholder="Need to study JavaScript notes before Friday, update CV..."></textarea>
+    <div class="count"><span id="charCount">0 / 2000</span> ✦</div>
+    <label for="apiKey">Gemini API Key <span>ⓘ</span></label>
+    <input id="apiKey" type="password" placeholder="🔑  Paste your key here">
+    <p class="safe">🛡 Your key is used only in your browser.</p>
+    <button id="analyseBtn">✦ Analyse Notes</button>
+    <button id="sampleBtn">▤ Try Sample Notes</button>
+    <div id="summaryBox"></div>
+    <p class="powered">🔒 Powered by <b>Google Gemini</b></p>
+  </section>
+  <section class="card">
+    <div class="stats">
+      <div class="stat pink">▦ <b id="overdueCount">0</b><span>Overdue</span></div>
+      <div class="stat blue">▦ <b id="todayCount">0</b><span>Today</span></div>
+      <div class="stat mint">▦ <b id="upcomingCount">0</b><span>Upcoming</span></div>
+      <div class="stat green">✓ <b id="doneCount">0</b><span>Done</span></div>
+    </div>
+    <div class="tools">
+      <input id="searchInput" placeholder="⌕  Search tasks...">
+      <select id="filterCategory"><option>All</option><option>Jobs</option><option>Study</option><option>Personal</option><option>Money</option></select>
+    </div>
+    <ul id="taskList"></ul>
+    <div class="footer"><span id="taskCount"></span><button id="clearBtn">Clear All Tasks</button></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
