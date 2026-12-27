@@ -46,3 +46,22 @@ button { border:1px solid #cbd5e1; border-radius:10px; padding:12px 16px; font:i
 .footer { display:flex; justify-content:space-between; align-items:center; padding-top:16px; color:#64748b; }
 #clearBtn { color:#b42318; border-color:#fecaca; }
 @media (max-width:900px){ main{grid-template-columns:1fr;} .stats{grid-template-columns:1fr 1fr;} header h1{font-size:20px;} .settings{display:none;} }
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+  .container {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  textarea, input, select, button {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}
